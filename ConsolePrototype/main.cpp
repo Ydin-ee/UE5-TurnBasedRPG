@@ -1,5 +1,7 @@
 #include <iostream>
 #include <string>
+#include <utility>
+
 class Unit {
 private:
 	std::string name;
@@ -13,6 +15,7 @@ public:
 		Atk(ak), Def(df), Spd(sd) {
 	}
 	
+	int getSPD() const { return Spd; }
 	void PrintStatus()
 	{
 		std::cout << "이름은: " << name << "\n";
@@ -56,23 +59,30 @@ int main()
 	Unit smile("슬라임", 20, 5, 5, 5);
 	mainC.PrintStatus();
 	smile.PrintStatus();
+	int a = mainC.getSPD();
+	int b = smile.getSPD();
+	
+	Unit* atk = &mainC;
+	Unit* def = &smile;
+	if(b>a)
+	{
+		std::swap(atk, def);
+	}
 
 	while (true)
 	{
-		mainC.Attack(smile);
-		smile.PrintStatus();
-		if (smile.IsDead())
+		atk->Attack(*def);
+		def->PrintStatus();
+		if (def->IsDead())
 		{
-			std::cout << "승리\n";
+			if (def == &smile)
+			{
+				std::cout << "승리" << "\n";
+			}
+			else std::cout << "패배" << "\n";
 			break;
 		}
-		smile.Attack(mainC);
-		mainC.PrintStatus();
-		if (mainC.IsDead())
-		{
-			std::cout << "패배\n";
-			break;
-		}
+		std::swap(atk, def);
 	}
 	return 0;
 }
