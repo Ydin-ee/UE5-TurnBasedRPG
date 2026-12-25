@@ -12,3 +12,8 @@ Saved/
 *.VC.opendb
 Plugins/*/Binaries/
 Plugins/*/Intermediate/
+# ConsolePrototype
+!ConsolePrototype/ConsolePrototype.sln
+*.vcxproj.user
+ConsolePrototype/**/x64/
+ConsolePrototype/.vs/
