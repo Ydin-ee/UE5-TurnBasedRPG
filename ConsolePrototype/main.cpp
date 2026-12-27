@@ -2,6 +2,7 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include <algorithm>
 
 class Unit {
 private:
@@ -63,6 +64,7 @@ int main()
 {
 	std::vector<Unit> Player;
 	std::vector<Unit> Enemy;
+	std::vector<Unit*> TurnOrder;
 	Player.emplace_back("주인공", 50, 10, 10, 10, true);
 	Player.emplace_back("동료1", 50, 8, 15, 7, true);
 	Player.emplace_back("동료2", 45, 8, 7, 20, true);
@@ -77,6 +79,22 @@ int main()
 	for (const auto& U : Enemy)
 	{
 		U.PrintStatus();
+	}
+
+	for (auto& u : Player)
+	{
+		TurnOrder.push_back(&u);
+	}
+	for (auto& u : Enemy)
+	{
+		TurnOrder.push_back(&u);
+	}
+
+	std::stable_sort(TurnOrder.begin(), TurnOrder.end(), [](const Unit* a, const Unit* b) { return a->getSPD() > b->getSPD(); });
+	std::cout << "턴 순서\n";
+	for (const Unit* u : TurnOrder)
+	{
+		std::cout << u->getName() << " | ";
 	}
 	/*
 	Unit* atk = &mainC;
