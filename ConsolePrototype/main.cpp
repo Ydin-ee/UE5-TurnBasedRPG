@@ -10,13 +10,17 @@ private:
 	int Atk;
 	int Def;
 	int Spd;
+	bool isPlayer;
 public:
-	Unit(std::string inName, int MHP, int ak, int df, int sd) : name(inName), MaxHP(MHP), HP(MHP),
-		Atk(ak), Def(df), Spd(sd) {
+	Unit(std::string inName, int MHP, int ak, int df, int sd, bool pl) : name(inName), MaxHP(MHP), HP(MHP),
+		Atk(ak), Def(df), Spd(sd), isPlayer(pl) {
 	}
 	
 	int getSPD() const { return Spd; }
-	void PrintStatus()
+	bool IsPlayer() const { return isPlayer; }
+	const std::string& getName() const { return name; }
+
+	void PrintStatus() const
 	{
 		std::cout << "이름은: " << name << "\n";
 		std::cout << "HP " << HP << "/" << MaxHP << "\n";
@@ -33,7 +37,7 @@ public:
 		if (HP < 0) HP = 0;
 	}
 	
-	bool IsDead()
+	bool IsDead() const
 	{
 		if (HP == 0)
 		{
@@ -44,6 +48,7 @@ public:
 			return false;
 		}
 	}
+
 	void Attack(Unit& target)
 	{
 		std::cout << name << "의 공격!" << "\n";
@@ -55,20 +60,23 @@ public:
 
 int main()
 {
-	Unit mainC("주인공", 50, 10, 10, 10);
-	Unit smile("슬라임", 20, 5, 5, 5);
+	Unit mainC("주인공", 50, 10, 10, 10, true);
+	Unit smile("슬라임", 20, 5, 5, 5, false);
 	mainC.PrintStatus();
 	smile.PrintStatus();
 	int a = mainC.getSPD();
 	int b = smile.getSPD();
-	
+
+	std::cout << mainC.getName() << "은 " << mainC.IsPlayer() << "팀\n";
+	std::cout << smile.getName() << "은 " << smile.IsPlayer() << "팀\n";
+
 	Unit* atk = &mainC;
 	Unit* def = &smile;
 	if(b>a)
 	{
 		std::swap(atk, def);
 	}
-
+	/*
 	while (true)
 	{
 		atk->Attack(*def);
@@ -83,20 +91,6 @@ int main()
 			break;
 		}
 		std::swap(atk, def);
-	}
+	}*/
 	return 0;
 }
-
-/*
-Unit
-  멤버: 이름, MaxHP, HP, 공격력, 방어력, 속도
-  함수: Attack(대상), TakeDamage(데미지), IsDead(), PrintStatus()
-
-main
-  1. 주인공, 몬스터 생성
-  2. 속도 비교로 선공 결정 (같으면 주인공 우선)
-  3. 반복: 공격자 → 대상 공격 → 상태 출력 → 대상이 죽었으면 종료 → 공격자·대상 교대
-  4. 승패 출력
-*/
-
-
