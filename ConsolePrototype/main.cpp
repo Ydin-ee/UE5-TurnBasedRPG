@@ -1,6 +1,7 @@
 #include <iostream>
 #include <string>
 #include <utility>
+#include <vector>
 
 class Unit {
 private:
@@ -60,23 +61,30 @@ public:
 
 int main()
 {
-	Unit mainC("주인공", 50, 10, 10, 10, true);
-	Unit smile("슬라임", 20, 5, 5, 5, false);
-	mainC.PrintStatus();
-	smile.PrintStatus();
-	int a = mainC.getSPD();
-	int b = smile.getSPD();
+	std::vector<Unit> Player;
+	std::vector<Unit> Enemy;
+	Player.emplace_back("주인공", 50, 10, 10, 10, true);
+	Player.emplace_back("동료1", 50, 8, 15, 7, true);
+	Player.emplace_back("동료2", 45, 8, 7, 20, true);
+	Enemy.emplace_back("슬라임1", 17, 7, 7, 7, false);
+	Enemy.emplace_back("슬라임2", 20, 8, 5, 5, false);
+	Enemy.emplace_back("슬라임3", 18, 6, 6, 6, false);
 
-	std::cout << mainC.getName() << "은 " << mainC.IsPlayer() << "팀\n";
-	std::cout << smile.getName() << "은 " << smile.IsPlayer() << "팀\n";
-
+	for (const auto& U : Player)
+	{
+		U.PrintStatus();
+	}
+	for (const auto& U : Enemy)
+	{
+		U.PrintStatus();
+	}
+	/*
 	Unit* atk = &mainC;
 	Unit* def = &smile;
 	if(b>a)
 	{
 		std::swap(atk, def);
 	}
-	/*
 	while (true)
 	{
 		atk->Attack(*def);
