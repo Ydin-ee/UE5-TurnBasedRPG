@@ -77,9 +77,9 @@ int main()
 	std::vector<Unit> Enemy;
 	std::vector<Unit*> TurnOrder;
 	std::vector<Unit*> aliveAllies;
-	Player.emplace_back("주인공", 50, 10, 10, 10, true);
-	Player.emplace_back("동료1", 50, 8, 15, 7, true);
-	Player.emplace_back("동료2", 45, 8, 7, 20, true);
+	Player.emplace_back("주인공", 10, 10, 10, 10, true);
+	Player.emplace_back("동료1", 10, 8, 15, 7, true);
+	Player.emplace_back("동료2", 15, 8, 7, 20, true);
 	Enemy.emplace_back("슬라임1", 17, 7, 7, 7, false);
 	Enemy.emplace_back("슬라임2", 20, 8, 5, 5, false);
 	Enemy.emplace_back("슬라임3", 18, 6, 6, 6, false);
@@ -131,6 +131,16 @@ int main()
 				int roll = dice(gen);
 				std::cout << aliveAllies[roll]->getName() << "을(를) 향한";
 				u->Attack(*aliveAllies[roll]);
+				if (IsTeamDead(Player))
+				{
+					std::cout << "플레이어 전멸...\n";
+					break;
+				}
+				if (IsTeamDead(Enemy))
+				{
+					std::cout << "적 전원 처치!\n";
+					break;
+				}
 			}
 			std::cout << " | ";
 		}
