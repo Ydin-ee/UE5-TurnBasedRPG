@@ -90,12 +90,21 @@ int main()
 		TurnOrder.push_back(&u);
 	}
 
-	std::stable_sort(TurnOrder.begin(), TurnOrder.end(), [](const Unit* a, const Unit* b) { return a->getSPD() > b->getSPD(); });
-	std::cout << "턴 순서\n";
-	for (const Unit* u : TurnOrder)
+	Enemy[0].TakeDamage(50);
+	std::cout << "라운드 시작!\n";
+	for (int i = 1; i <= 3; i++)
 	{
-		std::cout << u->getName() << " | ";
+		std::stable_sort(TurnOrder.begin(), TurnOrder.end(), [](const Unit* a, const Unit* b) { return a->getSPD() > b->getSPD(); });
+		std::cout << i << "라운드\n";
+		for (auto& u : TurnOrder)
+		{
+			if (u->IsDead()) continue;
+			std::cout << u->getName() << " | ";
+		}
+		std::cout << "\n";
 	}
+
+
 	/*
 	Unit* atk = &mainC;
 	Unit* def = &smile;
