@@ -77,9 +77,9 @@ int main()
 	std::vector<Unit> Enemy;
 	std::vector<Unit*> TurnOrder;
 	std::vector<Unit*> aliveAllies;
-	Player.emplace_back("주인공", 10, 10, 10, 10, true);
-	Player.emplace_back("동료1", 10, 8, 15, 7, true);
-	Player.emplace_back("동료2", 15, 8, 7, 20, true);
+	Player.emplace_back("주인공", 50, 10, 10, 10, true);
+	Player.emplace_back("동료1", 50, 8, 15, 7, true);
+	Player.emplace_back("동료2", 45, 8, 7, 20, true);
 	Enemy.emplace_back("슬라임1", 17, 7, 7, 7, false);
 	Enemy.emplace_back("슬라임2", 20, 8, 5, 5, false);
 	Enemy.emplace_back("슬라임3", 18, 6, 6, 6, false);
@@ -110,11 +110,47 @@ int main()
 	for (int i = 1; i <= 30; i++)
 	{
 		std::stable_sort(TurnOrder.begin(), TurnOrder.end(), [](const Unit* a, const Unit* b) { return a->getSPD() > b->getSPD(); });
-		std::cout << i << "라운드\n";
+		std::cout << "\n" << i << "라운드\n";
 		for (auto& u : TurnOrder)
 		{
 			if (u->IsDead()) continue;
 			std::cout << u->getName() << " ";
+
+			if (u->IsPlayer() == true)
+			{
+				aliveAllies.clear();
+
+				for (auto& e : Enemy)
+				{
+					if (e.IsDead() == false)
+					{
+						aliveAllies.push_back(&e);
+					}
+				}
+
+				int choice;
+				std::cout << "공격할 상대를 고르세요\n";
+				for (int j = 0; j < aliveAllies.size(); j++)
+				{
+					std::cout << j << ". " << aliveAllies[j]->getName() << "\n";
+				}
+				while(true)
+				{
+					std::cin >> choice;
+					if (choice < 0 || choice > aliveAllies.size() - 1)
+					{
+						std::cout << "다시 입력해주세요";
+					}
+					else break;
+				}
+				std::cout << aliveAllies[choice]->getName() << "을(를) 향한";
+				u->Attack(*aliveAllies[choice]);
+				std::cout << "\n\n";
+				if (IsTeamDead(Enemy))
+				{
+					break;
+				}
+			}
 
 			if (u->IsPlayer() == false)
 			{
@@ -133,12 +169,6 @@ int main()
 				u->Attack(*aliveAllies[roll]);
 				if (IsTeamDead(Player))
 				{
-					std::cout << "플레이어 전멸...\n";
-					break;
-				}
-				if (IsTeamDead(Enemy))
-				{
-					std::cout << "적 전원 처치!\n";
 					break;
 				}
 			}
