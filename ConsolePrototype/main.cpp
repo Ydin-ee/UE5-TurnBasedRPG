@@ -3,6 +3,7 @@
 #include <utility>
 #include <vector>
 #include <algorithm>
+#include <random>
 
 class Unit {
 private:
@@ -53,18 +54,29 @@ public:
 
 	void Attack(Unit& target)
 	{
-		std::cout << name << "의 공격!" << "\n";
+		std::cout << " 공격!";
 		target.TakeDamage(Atk);
 	}
 };
 
-
+bool IsTeamDead(const std::vector<Unit>& target)
+{
+	for (const auto& U : target)
+	{
+		if (U.IsDead() == false)
+		{
+			return false;
+		}
+	}
+	return true;
+}
 
 int main()
 {
 	std::vector<Unit> Player;
 	std::vector<Unit> Enemy;
 	std::vector<Unit*> TurnOrder;
+	std::vector<Unit*> aliveAllies;
 	Player.emplace_back("주인공", 50, 10, 10, 10, true);
 	Player.emplace_back("동료1", 50, 8, 15, 7, true);
 	Player.emplace_back("동료2", 45, 8, 7, 20, true);
@@ -90,42 +102,51 @@ int main()
 		TurnOrder.push_back(&u);
 	}
 
-	Enemy[0].TakeDamage(50);
+
+	std::random_device rd;
+	std::mt19937 gen(rd());
+
 	std::cout << "라운드 시작!\n";
-	for (int i = 1; i <= 3; i++)
+	for (int i = 1; i <= 30; i++)
 	{
 		std::stable_sort(TurnOrder.begin(), TurnOrder.end(), [](const Unit* a, const Unit* b) { return a->getSPD() > b->getSPD(); });
 		std::cout << i << "라운드\n";
 		for (auto& u : TurnOrder)
 		{
 			if (u->IsDead()) continue;
-			std::cout << u->getName() << " | ";
+			std::cout << u->getName() << " ";
+
+			if (u->IsPlayer() == false)
+			{
+				aliveAllies.clear();
+
+				for (auto& p : Player)
+				{
+					if (p.IsDead() == false)
+					{
+						aliveAllies.push_back(&p);
+					}
+				}
+				std::uniform_int_distribution<int> dice(0, aliveAllies.size() - 1);
+				int roll = dice(gen);
+				std::cout << aliveAllies[roll]->getName() << "을(를) 향한";
+				u->Attack(*aliveAllies[roll]);
+			}
+			std::cout << " | ";
 		}
 		std::cout << "\n";
-	}
 
-
-	/*
-	Unit* atk = &mainC;
-	Unit* def = &smile;
-	if(b>a)
-	{
-		std::swap(atk, def);
-	}
-	while (true)
-	{
-		atk->Attack(*def);
-		def->PrintStatus();
-		if (def->IsDead())
+		if (IsTeamDead(Player))
 		{
-			if (def == &smile)
-			{
-				std::cout << "승리" << "\n";
-			}
-			else std::cout << "패배" << "\n";
+			std::cout << "플레이어 전멸...\n";
 			break;
 		}
-		std::swap(atk, def);
-	}*/
+		if (IsTeamDead(Enemy))
+		{
+			std::cout << "적 전원 처치!\n";
+			break;
+		}
+	}
+
 	return 0;
 }
