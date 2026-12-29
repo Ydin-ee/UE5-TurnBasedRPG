@@ -124,7 +124,8 @@ public:
 	virtual ~Skill() = default;
 };
 
-class StrikeSkill : public Skill {
+class StrikeSkill : public Skill
+{
 public:
 	StrikeSkill() : Skill("강타", 2, Targeting::OneEnemy) {}
 	void Use(const Unit& caster, const std::vector<Unit*>& targets) override
@@ -136,7 +137,29 @@ public:
 	}
 };
 
+int SelectTarget(const std::vector<Unit*>& targets)
+{
+	int ch;
+	for (int j = 0; j < targets.size(); j++)
+	{
+		std::cout << j << ". " << targets[j]->getName() << "\n";
+	}
+	std::cout << targets.size() << ". 뒤로" << "\n";
 
+	while (true)
+	{
+		std::cin >> ch;
+		if (ch < 0 || ch > targets.size())
+		{
+			std::cout << "다시 입력해주세요\n";
+		}
+		else if (ch == targets.size())
+		{
+			return -1;
+		}
+		else return ch;
+	}
+}
 
 int main()
 {
@@ -152,15 +175,9 @@ int main()
 	Enemy.emplace_back("슬라임3", 18, 6, 6, 6, false);
 
 	StrikeSkill Strike;
-	std::vector<Unit*> Enemy0;
-	Enemy0.push_back(&Enemy[0]);
-	Strike.Use(Player[0], Enemy0);
-	Enemy[0].PrintStatus();
 	Player[0].SetSkill(&Strike);
-	Player[0].GetSkill()->Use(Player[0], Enemy0);
-	Enemy[0].PrintStatus();
+	//Player[0].GetSkill()->Use(Player[0], Enemy0);
 
-	/*
 	for (const auto& U : Player)
 	{
 		U.PrintStatus();
@@ -204,25 +221,29 @@ int main()
 						aliveAllies.push_back(&e);
 					}
 				}
-
-				int choice;
-				std::cout << "공격할 상대를 고르세요\n";
-				for (int j = 0; j < aliveAllies.size(); j++)
+				while (true)
 				{
-					std::cout << j << ". " << aliveAllies[j]->getName() << "\n";
-				}
-				while(true)
-				{
+					int choice;
+					std::cout << "0. 기본 공격, 1. 스킬 사용\n";
 					std::cin >> choice;
-					if (choice < 0 || choice > aliveAllies.size() - 1)
+					if (choice == 0)
 					{
-						std::cout << "다시 입력해주세요";
+						std::cout << "공격할 상대를 고르세요\n";
+						int choice0 = SelectTarget(aliveAllies);
+						if (choice0 == -1)
+							continue;
+						std::cout << aliveAllies[choice0]->getName() << "을(를) 향한";
+						u->Attack(*aliveAllies[choice0]);
+						std::cout << "\n\n";
+						break;
 					}
-					else break;
+					else if (choice == 1)
+					{
+
+					}
+					else
+						std::cout << "잘못된 입력입니다.\n";
 				}
-				std::cout << aliveAllies[choice]->getName() << "을(를) 향한";
-				u->Attack(*aliveAllies[choice]);
-				std::cout << "\n\n";
 				if (IsTeamDead(Enemy))
 				{
 					break;
@@ -264,6 +285,6 @@ int main()
 			break;
 		}
 	}
-	*/
+
 	return 0;
 }
