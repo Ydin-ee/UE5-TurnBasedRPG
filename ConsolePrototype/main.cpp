@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <random>
 
+class Skill;
 class Unit {
 private:
 	std::string name;
@@ -16,12 +17,12 @@ private:
 	bool isPlayer;
 public:
 	Unit(std::string inName, int MHP, int ak, int df, int sd, bool pl) : name(inName), MaxHP(MHP), HP(MHP),
-		Atk(ak), Def(df), Spd(sd), isPlayer(pl) {
-	}
+		Atk(ak), Def(df), Spd(sd), isPlayer(pl) { }
 	
 	int getSPD() const { return Spd; }
 	bool IsPlayer() const { return isPlayer; }
 	const std::string& getName() const { return name; }
+	int getATK() const { return Atk; }
 
 	void PrintStatus() const
 	{
@@ -71,6 +72,67 @@ bool IsTeamDead(const std::vector<Unit>& target)
 	return true;
 }
 
+enum class Targeting
+{
+	OneEnemy,
+	AllEnemy,
+	OnePlayer
+};
+
+class Skill {
+protected:
+	std::string skillname;
+	int basic_cooldown;
+	int cooldown;
+	Targeting target;
+public:
+	Skill(std::string skname, int bscd, Targeting tg) : skillname(skname), basic_cooldown(bscd),
+		cooldown(0), target(tg) {}
+
+	bool IsCooldown() const
+	{
+		if (cooldown == 0)
+		{
+			return false;
+		}
+		else
+			return true;
+	};
+
+	void StartCooldown()
+	{
+		cooldown = basic_cooldown + 1;
+	};
+
+	void PressTurn()
+	{
+		if (cooldown > 0) cooldown--;
+	}
+
+	std::string getSkillName() const { return skillname; }
+
+	int getCooldown() const { return cooldown; }
+
+	Targeting getTarget() const { return target; }
+
+	virtual void Use(const Unit& caster, const std::vector<Unit*>& targets) = 0;
+	virtual ~Skill() = default;
+};
+
+class StrikeSkill : public Skill {
+public:
+	StrikeSkill() : Skill("이름", 2, Targeting::OneEnemy) {}
+	void Use(const Unit& caster, const std::vector<Unit*>& targets) override
+	{
+		for (auto& e : targets)
+		{
+			e->TakeDamage(caster.getATK() * 3/2);
+		}
+	}
+};
+
+
+
 int main()
 {
 	std::vector<Unit> Player;
@@ -84,6 +146,13 @@ int main()
 	Enemy.emplace_back("슬라임2", 20, 8, 5, 5, false);
 	Enemy.emplace_back("슬라임3", 18, 6, 6, 6, false);
 
+	StrikeSkill Skill;
+	std::vector<Unit*> Enemey0;
+	Enemey0.push_back(&Enemy[0]);
+	Skill.Use(Player[0], Enemey0);
+	Enemy[0].PrintStatus();
+	
+	/*
 	for (const auto& U : Player)
 	{
 		U.PrintStatus();
@@ -187,6 +256,6 @@ int main()
 			break;
 		}
 	}
-
+	*/
 	return 0;
 }
