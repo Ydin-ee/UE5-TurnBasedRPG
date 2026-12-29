@@ -15,10 +15,12 @@ private:
 	int Def;
 	int Spd;
 	bool isPlayer;
+	Skill* skill = nullptr;
 public:
 	Unit(std::string inName, int MHP, int ak, int df, int sd, bool pl) : name(inName), MaxHP(MHP), HP(MHP),
-		Atk(ak), Def(df), Spd(sd), isPlayer(pl) { }
-	
+		Atk(ak), Def(df), Spd(sd), isPlayer(pl) {
+	}
+
 	int getSPD() const { return Spd; }
 	bool IsPlayer() const { return isPlayer; }
 	const std::string& getName() const { return name; }
@@ -40,7 +42,7 @@ public:
 		HP -= rd;
 		if (HP < 0) HP = 0;
 	}
-	
+
 	bool IsDead() const
 	{
 		if (HP == 0)
@@ -58,6 +60,9 @@ public:
 		std::cout << " 공격!";
 		target.TakeDamage(Atk);
 	}
+
+	void SetSkill(Skill* s) { skill = s; }
+	Skill* GetSkill() const { return skill; }
 };
 
 bool IsTeamDead(const std::vector<Unit>& target)
@@ -121,7 +126,7 @@ public:
 
 class StrikeSkill : public Skill {
 public:
-	StrikeSkill() : Skill("이름", 2, Targeting::OneEnemy) {}
+	StrikeSkill() : Skill("강타", 2, Targeting::OneEnemy) {}
 	void Use(const Unit& caster, const std::vector<Unit*>& targets) override
 	{
 		for (auto& e : targets)
@@ -146,12 +151,15 @@ int main()
 	Enemy.emplace_back("슬라임2", 20, 8, 5, 5, false);
 	Enemy.emplace_back("슬라임3", 18, 6, 6, 6, false);
 
-	StrikeSkill Skill;
-	std::vector<Unit*> Enemey0;
-	Enemey0.push_back(&Enemy[0]);
-	Skill.Use(Player[0], Enemey0);
+	StrikeSkill Strike;
+	std::vector<Unit*> Enemy0;
+	Enemy0.push_back(&Enemy[0]);
+	Strike.Use(Player[0], Enemy0);
 	Enemy[0].PrintStatus();
-	
+	Player[0].SetSkill(&Strike);
+	Player[0].GetSkill()->Use(Player[0], Enemy0);
+	Enemy[0].PrintStatus();
+
 	/*
 	for (const auto& U : Player)
 	{
