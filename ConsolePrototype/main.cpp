@@ -137,6 +137,19 @@ public:
 	}
 };
 
+class AllStrikeSkill : public Skill
+{
+public:
+	AllStrikeSkill() : Skill("전체 강타", 2, Targeting::AllEnemy) {}
+	void Use(const Unit& caster, const std::vector<Unit*>& targets) override
+	{
+		for (auto& e : targets)
+		{
+			e->TakeDamage(caster.getATK());
+		}
+	}
+};
+
 int SelectTarget(const std::vector<Unit*>& targets)
 {
 	int ch;
@@ -176,7 +189,8 @@ int main()
 
 	StrikeSkill Strike;
 	Player[0].SetSkill(&Strike);
-	//Player[0].GetSkill()->Use(Player[0], Enemy0);
+	AllStrikeSkill AllStrike;
+	Player[1].SetSkill(&AllStrike);
 
 	for (const auto& U : Player)
 	{
@@ -246,12 +260,20 @@ int main()
 							std::cout << s->getCooldown() << "\n";
 							continue;
 						}
-						int choice1 = SelectTarget(aliveAllies);
-						if (choice1 == -1)
-							continue;
-						std::vector<Unit*> Enemy0;
-						Enemy0.push_back(aliveAllies[choice1]);
-						s->Use(*u, Enemy0);
+
+						std::vector<Unit*> skillTarget;
+						if (s->getTarget() == Targeting::OneEnemy)
+						{
+							int choice1 = SelectTarget(aliveAllies);
+							if (choice1 == -1)
+								continue;
+							skillTarget.push_back(aliveAllies[choice1]);
+						}
+						else if (s->getTarget() == Targeting::AllEnemy)
+						{
+							skillTarget = aliveAllies;
+						}
+						s->Use(*u, skillTarget);
 						s->StartCooldown();
 						break;
 					}
