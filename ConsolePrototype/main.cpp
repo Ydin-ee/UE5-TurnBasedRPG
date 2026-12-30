@@ -239,7 +239,21 @@ int main()
 					}
 					else if (choice == 1)
 					{
-
+						Skill* s = u->GetSkill();
+						if (s == nullptr) continue;
+						if (s->IsCooldown())
+						{
+							std::cout << s->getCooldown() << "\n";
+							continue;
+						}
+						int choice1 = SelectTarget(aliveAllies);
+						if (choice1 == -1)
+							continue;
+						std::vector<Unit*> Enemy0;
+						Enemy0.push_back(aliveAllies[choice1]);
+						s->Use(*u, Enemy0);
+						s->StartCooldown();
+						break;
 					}
 					else
 						std::cout << "잘못된 입력입니다.\n";
@@ -273,6 +287,7 @@ int main()
 			std::cout << " | ";
 		}
 		std::cout << "\n";
+		Strike.PressTurn();
 
 		if (IsTeamDead(Player))
 		{
