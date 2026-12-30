@@ -21,10 +21,12 @@ public:
 		Atk(ak), Def(df), Spd(sd), isPlayer(pl) {
 	}
 
+	int getMAXHP() const { return MaxHP; }
+	int getHP() const { return HP; }
 	int getSPD() const { return Spd; }
-	bool IsPlayer() const { return isPlayer; }
-	const std::string& getName() const { return name; }
 	int getATK() const { return Atk; }
+	const std::string& getName() const { return name; }
+	bool IsPlayer() const { return isPlayer; }
 
 	void PrintStatus() const
 	{
@@ -41,6 +43,12 @@ public:
 		if (rd < 1) rd = 1;
 		HP -= rd;
 		if (HP < 0) HP = 0;
+	}
+
+	void Heal(int h)
+	{
+		HP = HP + h;
+		if (HP > MaxHP) HP = MaxHP;
 	}
 
 	bool IsDead() const
@@ -150,12 +158,26 @@ public:
 	}
 };
 
+class OHealSkill : public Skill
+{
+public:
+	OHealSkill() : Skill("회복", 3, Targeting::OnePlayer) {}
+	void Use(const Unit& caster, const std::vector<Unit*>& targets) override
+	{
+		for (auto& e : targets)
+		{
+			e->Heal(20);
+		}
+	}
+};
+
 int SelectTarget(const std::vector<Unit*>& targets)
 {
 	int ch;
 	for (int j = 0; j < targets.size(); j++)
 	{
-		std::cout << j << ". " << targets[j]->getName() << "\n";
+		std::cout << j << ". " << targets[j]->getName() << " (" << targets[j]->getHP()
+			<< "/" <<targets[j]->getMAXHP() << ")" << "\n";
 	}
 	std::cout << targets.size() << ". 뒤로" << "\n";
 
@@ -174,12 +196,22 @@ int SelectTarget(const std::vector<Unit*>& targets)
 	}
 }
 
+std::vector<Unit*> GetAlive(std::vector<Unit>& team)
+{
+	std::vector<Unit*> result;
+	for (auto& n : team)
+	{
+		if (n.IsDead() == false) result.push_back(&n);
+	}
+	return result;
+}
+
 int main()
 {
 	std::vector<Unit> Player;
 	std::vector<Unit> Enemy;
 	std::vector<Unit*> TurnOrder;
-	std::vector<Unit*> aliveAllies;
+	std::vector<Unit*> attackTargets;
 	Player.emplace_back("주인공", 50, 10, 10, 10, true);
 	Player.emplace_back("동료1", 50, 8, 15, 7, true);
 	Player.emplace_back("동료2", 45, 8, 7, 20, true);
@@ -191,6 +223,8 @@ int main()
 	Player[0].SetSkill(&Strike);
 	AllStrikeSkill AllStrike;
 	Player[1].SetSkill(&AllStrike);
+	OHealSkill OneHeal;
+	Player[2].SetSkill(&OneHeal);
 
 	for (const auto& U : Player)
 	{
@@ -210,7 +244,6 @@ int main()
 		TurnOrder.push_back(&u);
 	}
 
-
 	std::random_device rd;
 	std::mt19937 gen(rd());
 
@@ -226,15 +259,7 @@ int main()
 
 			if (u->IsPlayer() == true)
 			{
-				aliveAllies.clear();
-
-				for (auto& e : Enemy)
-				{
-					if (e.IsDead() == false)
-					{
-						aliveAllies.push_back(&e);
-					}
-				}
+				attackTargets = GetAlive(Enemy);
 				while (true)
 				{
 					int choice;
@@ -243,11 +268,11 @@ int main()
 					if (choice == 0)
 					{
 						std::cout << "공격할 상대를 고르세요\n";
-						int choice0 = SelectTarget(aliveAllies);
+						int choice0 = SelectTarget(attackTargets);
 						if (choice0 == -1)
 							continue;
-						std::cout << aliveAllies[choice0]->getName() << "을(를) 향한";
-						u->Attack(*aliveAllies[choice0]);
+						std::cout << attackTargets[choice0]->getName() << "을(를) 향한";
+						u->Attack(*attackTargets[choice0]);
 						std::cout << "\n\n";
 						break;
 					}
@@ -264,14 +289,22 @@ int main()
 						std::vector<Unit*> skillTarget;
 						if (s->getTarget() == Targeting::OneEnemy)
 						{
-							int choice1 = SelectTarget(aliveAllies);
+							int choice1 = SelectTarget(attackTargets);
 							if (choice1 == -1)
 								continue;
-							skillTarget.push_back(aliveAllies[choice1]);
+							skillTarget.push_back(attackTargets[choice1]);
 						}
 						else if (s->getTarget() == Targeting::AllEnemy)
 						{
-							skillTarget = aliveAllies;
+							skillTarget = attackTargets;
+						}
+						else if (s->getTarget() == Targeting::OnePlayer)
+						{
+							std::vector<Unit*> allies = GetAlive(Player);
+							int choice1 = SelectTarget(allies);
+							if (choice1 == -1)
+								continue;
+							skillTarget.push_back(allies[choice1]);
 						}
 						s->Use(*u, skillTarget);
 						s->StartCooldown();
@@ -288,19 +321,11 @@ int main()
 
 			if (u->IsPlayer() == false)
 			{
-				aliveAllies.clear();
-
-				for (auto& p : Player)
-				{
-					if (p.IsDead() == false)
-					{
-						aliveAllies.push_back(&p);
-					}
-				}
-				std::uniform_int_distribution<int> dice(0, aliveAllies.size() - 1);
+				attackTargets = GetAlive(Player);
+				std::uniform_int_distribution<int> dice(0, attackTargets.size() - 1);
 				int roll = dice(gen);
-				std::cout << aliveAllies[roll]->getName() << "을(를) 향한";
-				u->Attack(*aliveAllies[roll]);
+				std::cout << attackTargets[roll]->getName() << "을(를) 향한";
+				u->Attack(*attackTargets[roll]);
 				if (IsTeamDead(Player))
 				{
 					break;
