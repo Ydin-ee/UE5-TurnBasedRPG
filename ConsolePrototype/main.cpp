@@ -287,7 +287,12 @@ int main()
 			std::cout << " | ";
 		}
 		std::cout << "\n";
-		Strike.PressTurn();
+		for (auto& p : Player)
+		{
+			Skill* s = p.GetSkill();
+			if (s != nullptr)
+				s->PressTurn();
+		}
 
 		if (IsTeamDead(Player))
 		{
