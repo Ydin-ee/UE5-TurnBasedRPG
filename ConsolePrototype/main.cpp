@@ -140,6 +140,7 @@ public:
 	{
 		for (auto& e : targets)
 		{
+			std::cout << caster.getName() << "의 " << skillname << "! -> " << e->getName() << "\n";
 			e->TakeDamage(caster.getATK() * 3/2);
 		}
 	}
@@ -151,6 +152,7 @@ public:
 	AllStrikeSkill() : Skill("전체 강타", 2, Targeting::AllEnemy) {}
 	void Use(const Unit& caster, const std::vector<Unit*>& targets) override
 	{
+		std::cout << caster.getName() << "의 " << skillname << "!" << "\n";
 		for (auto& e : targets)
 		{
 			e->TakeDamage(caster.getATK());
@@ -166,6 +168,7 @@ public:
 	{
 		for (auto& e : targets)
 		{
+			std::cout << caster.getName() << "의 " << skillname << "! -> " << e->getName() << "\n";
 			e->Heal(20);
 		}
 	}
@@ -279,9 +282,14 @@ int main()
 					else if (choice == 1)
 					{
 						Skill* s = u->GetSkill();
-						if (s == nullptr) continue;
+						if (s == nullptr)
+						{
+							std::cout << "스킬이 없습니다.\n";
+							continue;
+						}
 						if (s->IsCooldown())
 						{
+							std::cout << "쿨다운 중입니다! 남은 턴 수:";
 							std::cout << s->getCooldown() << "\n";
 							continue;
 						}
