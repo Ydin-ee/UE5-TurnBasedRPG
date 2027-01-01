@@ -230,6 +230,11 @@ std::vector<Unit*> GetAlive(std::vector<Unit>& team)
 	return result;
 }
 
+Unit* GetLowestHp(std::vector<Unit*> team)
+{
+	std::stable_sort(team.begin(), team.end(), [](const Unit* a, const Unit* b) { return a->getHP() < b->getHP(); });
+	return team[0];
+}
 
 
 int main()
@@ -241,9 +246,9 @@ int main()
 	Player.emplace_back("주인공", 50, 10, 10, 10, true);
 	Player.emplace_back("동료1", 50, 8, 15, 7, true);
 	Player.emplace_back("동료2", 45, 8, 7, 20, true);
-	Enemy.emplace_back("슬라임1", 17, 7, 7, 7, false);
-	Enemy.emplace_back("슬라임2", 20, 8, 5, 5, false);
-	Enemy.emplace_back("슬라임3", 18, 6, 6, 6, false);
+	Enemy.emplace_back("슬라임1", 17, 13, 7, 7, false);
+	Enemy.emplace_back("슬라임2", 20, 18, 5, 5, false);
+	Enemy.emplace_back("슬라임3", 18, 15, 6, 6, false);
 
 	StrikeSkill Strike;
 	Player[0].SetSkill(&Strike);
@@ -354,10 +359,11 @@ int main()
 			if (u->IsPlayer() == false)
 			{
 				attackTargets = GetAlive(Player);
-				std::uniform_int_distribution<int> dice(0, attackTargets.size() - 1);
-				int roll = dice(gen);
-				std::cout << attackTargets[roll]->getName() << "을(를) 향한";
-				u->Attack(*attackTargets[roll]);
+				// std::uniform_int_distribution<int> dice(0, attackTargets.size() - 1);
+				// int roll = dice(gen);
+				Unit* target = GetLowestHp(attackTargets);
+				std::cout << target->getName() << "을(를) 향한";
+				u->Attack(*target);
 				if (IsTeamDead(Player))
 				{
 					break;
