@@ -236,6 +236,17 @@ Unit* GetLowestHp(std::vector<Unit*> team)
 	return team[0];
 }
 
+Unit* ChooseEnemyTarget(const std::vector<Unit*>& targets, std::mt19937&gen)
+{
+	std::uniform_int_distribution<int> chanceDice(0, 99);
+	int rollRd = chanceDice(gen);
+	std::uniform_int_distribution<int> indexdice(0, targets.size()-1);
+	int roll = indexdice(gen);
+	if (rollRd < 70)
+		return GetLowestHp(targets);
+	else
+		return targets[roll];
+}
 
 int main()
 {
@@ -359,9 +370,7 @@ int main()
 			if (u->IsPlayer() == false)
 			{
 				attackTargets = GetAlive(Player);
-				// std::uniform_int_distribution<int> dice(0, attackTargets.size() - 1);
-				// int roll = dice(gen);
-				Unit* target = GetLowestHp(attackTargets);
+				Unit* target = ChooseEnemyTarget(attackTargets, gen);
 				std::cout << target->getName() << "을(를) 향한";
 				u->Attack(*target);
 				if (IsTeamDead(Player))
