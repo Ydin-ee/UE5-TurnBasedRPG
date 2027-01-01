@@ -4,6 +4,7 @@
 #include <vector>
 #include <algorithm>
 #include <random>
+#include <limits>
 
 class Skill;
 class Unit {
@@ -174,6 +175,26 @@ public:
 	}
 };
 
+int ReadInt()
+{
+	int a;
+	while (true)
+	{
+		std::cin >> a;
+		if (std::cin.fail())
+		{
+			std::cin.clear();
+			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+			std::cout << "숫자를 입력해주세요\n";
+		}
+		else
+		{
+			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+			return a;
+		}
+	}
+}
+
 int SelectTarget(const std::vector<Unit*>& targets)
 {
 	int ch;
@@ -186,7 +207,7 @@ int SelectTarget(const std::vector<Unit*>& targets)
 
 	while (true)
 	{
-		std::cin >> ch;
+		ch = ReadInt();
 		if (ch < 0 || ch > targets.size())
 		{
 			std::cout << "다시 입력해주세요\n";
@@ -208,6 +229,8 @@ std::vector<Unit*> GetAlive(std::vector<Unit>& team)
 	}
 	return result;
 }
+
+
 
 int main()
 {
@@ -267,7 +290,8 @@ int main()
 				{
 					int choice;
 					std::cout << "0. 기본 공격, 1. 스킬 사용\n";
-					std::cin >> choice;
+					choice = ReadInt();
+
 					if (choice == 0)
 					{
 						std::cout << "공격할 상대를 고르세요\n";
